@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c1118">
+<title>USGRWTH | صندوق Lunate — Treemap</title>
+<style>
+:root{color-scheme:light;--bg:#f1f4f8;--panel:#ffffff;--panel2:#f7f9fc;--line:#e2e8ef;--text:#172535;--muted:#6e7d8d;--accent:#2d668e;--green:#16865f;--red:#d65353;--shadow:0 10px 30px rgba(29,49,69,.08)}
+html[data-theme="dark"]{color-scheme:dark;--bg:#0b1118;--panel:#121b25;--panel2:#182330;--line:#2a3949;--text:#e8eef5;--muted:#9aa9b8;--accent:#79b8e2;--green:#55c59a;--red:#ff8989;--shadow:0 12px 34px rgba(0,0,0,.28)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Tahoma,"Segoe UI",Arial,sans-serif}body{background:linear-gradient(180deg,#f8fafc 0,#f1f5f9 50%,#edf2f7 100%)}html[data-theme="dark"] body{background:radial-gradient(ellipse at 50% -20%,#1b2b3b 0,#101923 48%,#0b1118 100%)}
+button,input{font:inherit}a{color:#2b6e9e;text-decoration:none}a:hover{text-decoration:underline}.app{max-width:1840px;margin:auto;padding:22px 24px 34px}.top{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:13px}.fund-mark{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#173750,#2a658d);display:grid;place-items:center;color:#fff;font-size:15px;font-weight:900;letter-spacing:-1px;box-shadow:0 6px 14px #17375025}.title h1{font-size:22px;line-height:1.2;margin:0 0 5px;font-weight:850;color:#182a3c}.title p{margin:0;color:var(--muted);font-size:12px}.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pill{border:1px solid #dfe6ed;border-radius:999px;padding:7px 11px;font-size:11px;color:#516273;background:#fff}.pill.good{color:#147650;border-color:#b9dfd0;background:#f2fbf7}.btn{background:#173b56;color:#fff;border:1px solid #173b56;border-radius:9px;padding:9px 13px;font-size:12px;cursor:pointer;box-shadow:0 3px 9px #173b5618}.btn:hover{background:#245b7e}.btn:disabled{opacity:.45;cursor:default}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:14px}.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px 17px;min-height:84px;box-shadow:0 3px 12px rgba(28,47,66,.035)}.stat .label{font-size:11px;color:var(--muted);margin-bottom:8px}.stat .value{font-size:22px;font-weight:850;letter-spacing:-.4px;color:#1b3247}.stat .sub{font-size:10px;color:#8794a2;margin-top:5px}
+.layout{display:grid;grid-template-columns:1fr;gap:15px;align-items:stretch}.panel{border:1px solid #e1e7ee;background:#fff;border-radius:15px;box-shadow:var(--shadow);overflow:hidden}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px 13px;border-bottom:1px solid #edf1f5}.panel-head h2{font-size:14px;margin:0;font-weight:850;color:#20374c}.panel-head p{font-size:10px;margin:5px 0 0;color:#7a8998}.small-note{font-size:10px;color:var(--muted)}.treemap-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.search{border:1px solid #dce4ec;background:#f8fafc;color:#1b2c3e;border-radius:8px;padding:8px 10px;width:180px;outline:none;font-size:11px}.search:focus{border-color:#75a4c7;box-shadow:0 0 0 3px #80afd31d}
+.map-wrap{padding:9px 10px 8px;height:650px;min-height:650px;background:#fff}.treemap{position:relative;width:100%;height:100%;overflow:hidden;border-radius:9px;background:#edf1f5;isolation:isolate} .tile{position:absolute;border:2px solid var(--tile-border-light);border-radius:10px;overflow:hidden;display:flex;align-items:stretch;justify-content:center;text-align:center;padding:3px;cursor:pointer;min-width:0;min-height:0;transition:filter .16s ease,transform .16s ease,box-shadow .16s ease;isolation:isolate;color:#192b3c;background:var(--tile-light);box-shadow:inset 0 0 0 1px rgba(255,255,255,.42),0 1px 3px rgba(20,35,50,.08)}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(145deg,rgba(255,255,255,.22),transparent 48%,rgba(0,0,0,.035));z-index:0;pointer-events:none}
+.tile:hover{filter:saturate(1.08) brightness(1.015);z-index:5;transform:scale(.993);box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 5px 15px rgba(20,35,50,.18)}
+.tile:focus-visible{outline:3px solid #142c42;outline-offset:-5px;z-index:6}
+.tile-inner{position:relative;z-index:1;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:clamp(3px,.5vw,9px);min-width:0;min-height:0;text-shadow:none;pointer-events:none}
+.tile-logo-stage{width:94%;height:50%;min-height:0;flex:0 0 50%;display:flex;align-items:center;justify-content:center;padding:clamp(4px,.55vw,9px);background:rgba(255,255,255,.91);border:1px solid rgba(255,255,255,.95);border-radius:clamp(6px,.7vw,12px);box-shadow:0 2px 8px rgba(20,35,50,.09);overflow:visible}
+.tile-logo{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;filter:none!important;opacity:1;flex:0 1 auto}
+.tile-copy{width:100%;max-width:100%;min-width:0;display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden}
+.tile-fallback{display:grid;place-items:center;color:var(--logo-accent);font-weight:900;font-size:clamp(17px,2vw,30px);line-height:1}
+.tile .ticker{font-size:clamp(10px,1.15vw,25px);font-weight:900;line-height:1.05;letter-spacing:.25px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tile-text)}
+.tile .company{font-size:clamp(8px,.78vw,14px);font-weight:600;line-height:1.12;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.84;color:var(--tile-text)}
+.tile .weight{font-size:clamp(11px,1.32vw,27px);font-weight:900;line-height:1;letter-spacing:-.25px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--tile-text)}
+.tile.large .tile-logo-stage{height:53%;flex:0 0 53%;width:92%;padding:8px}
+.tile.large .tile .ticker,.tile.large .ticker{font-size:clamp(18px,1.9vw,30px)}
+.tile.large .company{font-size:clamp(11px,1vw,16px)}.tile.large .weight{font-size:clamp(22px,2.25vw,36px)}
+.tile.medium .tile-logo-stage{height:48%;flex:0 0 48%;width:92%;padding:6px}
+.tile.medium .ticker{font-size:clamp(14px,1.35vw,22px)}.tile.medium .company{font-size:clamp(9px,.86vw,13px)}.tile.medium .weight{font-size:clamp(16px,1.55vw,24px)}
+.tile.small .tile-logo-stage{height:42%;flex:0 0 42%;width:90%;padding:4px}.tile.small .ticker{font-size:clamp(10px,1vw,16px)}.tile.small .company{font-size:clamp(8px,.68vw,10px)}.tile.small .weight{font-size:clamp(12px,1.1vw,17px)}
+.tile.tiny .tile-inner{gap:2px;padding:2px}.tile.tiny .tile-logo-stage{height:34%;flex:0 0 34%;width:90%;padding:2px;border-radius:5px}.tile.tiny .ticker{font-size:clamp(8px,.75vw,11px)}.tile.tiny .company{display:none}.tile.tiny .weight{font-size:clamp(10px,.9vw,13px)}
+.tile.micro{padding:1px}.tile.micro .tile-inner{gap:1px;padding:1px}.tile.micro .tile-logo-stage,.tile.micro .company,.tile.micro .tile-fallback{display:none}.tile.micro .ticker{font-size:9px}.tile.micro .weight{font-size:10px}
+.legend{padding:2px 17px 14px;color:#7e8c9b;font-size:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.history-panel{display:flex;flex-direction:column;min-height:390px}.chart-wrap{padding:14px 15px 3px;height:265px}.chart{width:100%;height:100%;overflow:visible}.chart-controls{display:flex;gap:5px;flex-wrap:wrap}.range{border:1px solid #dce4ec;background:#f7f9fb;color:#5b6b7b;border-radius:7px;padding:6px 9px;font-size:10px;cursor:pointer}.range.active{background:#e2edf5;color:#204b6c;border-color:#b4cadb}.chart-summary{padding:5px 16px 12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:10px;color:var(--muted)}.chart-summary strong{font-size:12px;color:#25445e}.chart-tooltip{font-size:10px;fill:#34495e}
+.lower{margin-top:14px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:14px}.holdings-table-wrap{max-height:430px;overflow:auto;padding:0 13px 12px}.holdings-table{width:100%;border-collapse:collapse;font-size:11px}.holdings-table th{color:#718092;font-weight:700;text-align:right;position:sticky;top:0;background:#fff;padding:11px 8px;border-bottom:1px solid #e6ecf2}.holdings-table td{padding:9px 8px;border-bottom:1px solid #edf1f5;color:#31465a}.holdings-table tr:hover td{background:#f4f8fb;cursor:pointer}.num{font-variant-numeric:tabular-nums}.name-cell{display:flex;align-items:center;gap:9px}.mini-logo{width:25px;height:25px;object-fit:contain;background:#f0f3f6;border:1px solid #e4eaf0;border-radius:7px;padding:3px}.ticker-chip{font-size:9px;color:#526579;background:#edf2f6;padding:3px 6px;border-radius:5px}.source-list{padding:14px 17px;display:grid;gap:11px}.source-item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;font-size:11px;color:#33495d}.source-item span{color:#8593a1;font-size:10px}.source-item a{white-space:nowrap}.update-msg{font-size:10px;color:#718092;line-height:1.7;padding:0 17px 16px}.footer{font-size:10px;color:#83909e;text-align:center;padding:21px 5px 0;line-height:1.8}
+.overlay{position:fixed;inset:0;background:rgba(11,22,33,.56);backdrop-filter:blur(7px);z-index:30;display:none;align-items:center;justify-content:center;padding:20px}.overlay.open{display:flex}.modal{width:min(470px,100%);background:#fff;border:1px solid #e0e7ee;border-radius:17px;box-shadow:0 30px 80px rgba(10,25,40,.28);overflow:hidden}.modal-head{display:flex;align-items:center;gap:13px;padding:19px;border-bottom:1px solid #edf1f5}.modal-logo{width:56px;height:56px;object-fit:contain;background:#f2f5f8;border:1px solid #e4eaf0;border-radius:13px;padding:7px}.modal-head h3{font-size:17px;margin:0 0 5px;color:#20364b}.modal-head p{font-size:11px;color:#788898;margin:0}.close{margin-right:auto;align-self:flex-start;border:0;background:#edf2f6;color:#43576b;border-radius:8px;padding:6px 9px;cursor:pointer}.modal-body{padding:17px 19px}.modal-desc{color:#526579;font-size:12px;line-height:1.8;margin:0 0 14px}.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.fact{background:#f8fafc;border:1px solid #e5ebf1;border-radius:10px;padding:11px}.fact span{display:block;color:#81909e;font-size:10px;margin-bottom:6px}.fact strong{font-size:15px;color:#243b50}.modal-actions{padding:4px 19px 19px;display:flex;gap:8px}.modal-actions a{display:inline-flex;align-items:center;justify-content:center;flex:1;background:#173b56;color:#fff;border-radius:9px;padding:11px;font-size:11px;font-weight:800}.modal-actions a.secondary{background:#f4f7fa;color:#35536c;border:1px solid #dce5ed}.toast{position:fixed;left:18px;bottom:18px;background:#173b56;color:#fff;border:1px solid #2c5a78;border-radius:10px;padding:10px 13px;font-size:11px;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:50}.toast.show{opacity:1;transform:translateY(0)}
+@media(min-width:1500px){.map-wrap{height:690px;min-height:690px}}
+@media(max-width:1050px){.map-wrap{height:570px;min-height:570px}.lower{grid-template-columns:1fr}.chart-wrap{height:245px}}
+@media(max-width:650px){.app{padding:13px 9px 23px}.top{align-items:flex-start;flex-direction:column}.top-actions{justify-content:flex-start}.title h1{font-size:17px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:11px;min-height:78px}.stat .value{font-size:18px}.panel-head{padding:12px;align-items:flex-start}.panel-head h2{font-size:13px}.map-wrap{height:490px;min-height:490px;padding:5px}.tile{border-width:2px;padding:2px;border-radius:6px}.tile.large .tile-logo{width:32px;height:32px}.tile.large .ticker{font-size:14px}.tile.large .company{font-size:9px}.tile.large .weight{font-size:19px}.tile.medium .tile-logo{width:23px;height:23px}.tile.medium .ticker{font-size:11px}.tile.medium .company{font-size:8px}.tile.medium .weight{font-size:13px}.tile.small .tile-logo{width:16px;height:16px}.tile.small .ticker{font-size:9px}.tile.small .weight{font-size:11px}.tile.tiny .tile-logo{width:14px;height:14px}.tile.tiny .ticker{font-size:8px}.tile.tiny .weight{font-size:9px}.tile.micro .ticker,.tile.micro .weight{font-size:8px}.search{width:135px}.chart-wrap{height:225px;padding:9px}.chart-controls{gap:3px}.range{padding:5px 7px;font-size:9px}.legend{padding:2px 11px 12px}.holdings-table th,.holdings-table td{padding:8px 5px}.holdings-table{font-size:10px}.lower{margin-top:10px}}
+
+/* Dark theme: coordinated surfaces, legible tables, chart, and modal. */
+html[data-theme="dark"] .title h1,html[data-theme="dark"] .panel-head h2{color:#edf3f8}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .stat,html[data-theme="dark"] .modal{background:var(--panel);border-color:var(--line);box-shadow:var(--shadow)}
+html[data-theme="dark"] .panel-head{border-bottom-color:var(--line)}
+html[data-theme="dark"] .panel-head p,html[data-theme="dark"] .stat .sub,html[data-theme="dark"] .small-note,html[data-theme="dark"] .title p{color:var(--muted)}
+html[data-theme="dark"] .stat .label,html[data-theme="dark"] .stat .value{color:var(--text)}
+html[data-theme="dark"] .pill{background:#182330;border-color:#344657;color:#c3d0dc}
+html[data-theme="dark"] .pill.good{background:#143329;border-color:#28684f;color:#8be0bd}
+html[data-theme="dark"] .search{background:#0e1720;color:#e5edf4;border-color:#344657}
+html[data-theme="dark"] .map-wrap{background:#0e1720}
+html[data-theme="dark"] .treemap{background:#0b121a}
+html[data-theme="dark"] .tile{background:var(--tile-dark);border-color:var(--tile-border-dark);color:#f3f6fa;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 1px 3px rgba(0,0,0,.28)}
+html[data-theme="dark"] .tile::after{background:linear-gradient(145deg,rgba(255,255,255,.11),transparent 50%,rgba(0,0,0,.12))}
+html[data-theme="dark"] .tile .ticker,html[data-theme="dark"] .tile .company,html[data-theme="dark"] .tile .weight{color:#f5f7fa}
+html[data-theme="dark"] .tile:hover{filter:brightness(1.12) saturate(1.08)}
+html[data-theme="dark"] .legend,html[data-theme="dark"] .chart-summary,html[data-theme="dark"] .update-msg,html[data-theme="dark"] .footer{color:#96a7b8}
+html[data-theme="dark"] .range{background:#182431;border-color:#344657;color:#b9c8d5}
+html[data-theme="dark"] .range.active{background:#25445d;color:#eaf4fb;border-color:#527c9b}
+html[data-theme="dark"] .chart-summary strong{color:#d4e8f8}
+html[data-theme="dark"] .holdings-table th{background:#121b25;color:#a9b8c6;border-bottom-color:#2a3949}
+html[data-theme="dark"] .holdings-table td{color:#d0dbe5;border-bottom-color:#263544}
+html[data-theme="dark"] .holdings-table tr:hover td{background:#1a2a39}
+html[data-theme="dark"] .mini-logo{background:#f8fafc;border-color:#dce4eb}
+html[data-theme="dark"] .ticker-chip{background:#253647;color:#d4e0ea}
+html[data-theme="dark"] .source-item{color:#d1dce6}
+html[data-theme="dark"] .source-item span{color:#99aaba}
+html[data-theme="dark"] .modal-head{border-bottom-color:#293846}
+html[data-theme="dark"] .modal-head h3{color:#edf4fa}
+html[data-theme="dark"] .modal-head p,html[data-theme="dark"] .modal-desc{color:#aebdca}
+html[data-theme="dark"] .modal-logo{background:#f9fbfd;border-color:#e2e8ef}
+html[data-theme="dark"] .fact{background:#182431;border-color:#304254}
+html[data-theme="dark"] .fact span{color:#a1b0bf}
+html[data-theme="dark"] .fact strong{color:#eff4f8}
+html[data-theme="dark"] .close{background:#263646;color:#e0e9f0}
+html[data-theme="dark"] .modal-actions a.secondary{background:#223343;color:#dce7ef;border-color:#3a5063}
+html[data-theme="dark"] #history-warning{background:#172431!important;border-color:#30485b!important;color:#aebdca!important}
+.theme-btn{min-width:116px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+
+
+/* Reference-inspired treemap: pixel squarify, variable logo geometry, original-colour artwork. */
+#treemap{direction:ltr;position:relative;isolation:isolate;background:#e7edf3}
+#treemap .tile{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;min-width:0;min-height:0;padding:2px;border:2px solid var(--tile-border-light);border-radius:9px;background:var(--tile-light);color:var(--tile-text-light);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 1px 3px rgba(20,35,50,.11);transition:filter .14s ease,box-shadow .14s ease;cursor:pointer}
+#treemap .tile::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(145deg,rgba(255,255,255,.15),transparent 48%,rgba(0,0,0,.045));z-index:0}
+#treemap .tile:hover{z-index:8;filter:saturate(1.1) brightness(1.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 5px 14px rgba(16,32,48,.2)}
+#treemap .tile:focus-visible{outline:3px solid var(--accent);outline-offset:-4px;z-index:9}
+#treemap .tile-inner{position:relative;z-index:1;width:100%;height:100%;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px;pointer-events:none}
+#treemap .tile-logo-stage{display:flex;flex:0 0 auto;align-items:center;justify-content:center;min-width:0;min-height:0;max-width:86%;max-height:none;padding:4px;background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.98);border-radius:7px;box-shadow:0 1px 5px rgba(12,25,38,.12);overflow:visible}
+#treemap .tile-logo{display:block;flex:0 1 auto;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;object-position:center;filter:none!important;opacity:1}
+#treemap .tile-copy{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;max-width:100%;min-width:0;overflow:hidden}
+#treemap .ticker{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tile-text-light);font-weight:900;line-height:1.02;letter-spacing:.15px;text-align:center}
+#treemap .company{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tile-text-light);font-weight:600;line-height:1.05;opacity:.84;text-align:center}
+#treemap .weight{display:block;max-width:100%;white-space:nowrap;color:var(--tile-text-light);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;text-align:center}
+#treemap .cash-mark{font-size:clamp(16px,2vw,30px);line-height:1;color:rgba(255,255,255,.92);font-weight:900}
+html[data-theme="dark"] #treemap{background:#0b121a}
+html[data-theme="dark"] #treemap .tile{background:var(--tile-dark);border-color:var(--tile-border-dark);color:var(--tile-text-dark);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 1px 3px rgba(0,0,0,.3)}
+html[data-theme="dark"] #treemap .tile::after{background:linear-gradient(145deg,rgba(255,255,255,.10),transparent 50%,rgba(0,0,0,.10))}
+html[data-theme="dark"] #treemap .ticker,html[data-theme="dark"] #treemap .company,html[data-theme="dark"] #treemap .weight{color:var(--tile-text-dark)}
+@media(max-width:650px){#treemap .tile{border-width:1.5px;border-radius:6px;padding:1px}#treemap .tile-inner{gap:2px;padding:1px}#treemap .tile-logo-stage{padding:2px;border-radius:5px}}
+
+
+/* Reference site style: solid brand tiles, white logo marks directly on each tile. */
+#treemap{direction:ltr;position:relative;isolation:isolate;background:var(--bg);border:2px solid #5b45c9;border-radius:10px;overflow:hidden}
+#treemap .tile{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;min-width:0;min-height:0;padding:2px;border:2px solid var(--bg);border-radius:0;color:#fff;text-align:center;background-image:linear-gradient(160deg,rgba(255,255,255,.12),rgba(0,0,0,.16));box-shadow:none;cursor:pointer;transition:filter .15s ease;}
+#treemap .tile::after{content:none!important}
+#treemap .tile:hover{filter:brightness(1.18);z-index:8;transform:none;box-shadow:none}
+#treemap .tile:focus-visible{outline:2px solid #fff;outline-offset:-3px;z-index:9}
+#treemap .tile-content{position:relative;z-index:1;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:0;padding:2px;pointer-events:none}
+#treemap .lg{display:flex;align-items:center;justify-content:center;flex:0 0 auto;max-width:74%;max-height:34%;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;overflow:visible}
+#treemap .tile-logo{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;filter:none!important;opacity:1}
+#treemap .wm{color:#fff;font-weight:800;line-height:1.05;text-align:center;white-space:nowrap}
+#treemap .lb{font-weight:500;line-height:1.02;opacity:.95;color:#fff;text-align:center;max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#treemap .pc{font-weight:800;line-height:1;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+#treemap .tk{font-weight:600;line-height:1;color:rgba(255,255,255,.76);white-space:nowrap}
+html[data-theme="dark"] #treemap{background:#12161c;border-color:#5b45c9}
+html[data-theme="light"] #treemap{background:#eef1f5;border-color:#5b45c9}
+html[data-theme="dark"] #treemap .tile,html[data-theme="light"] #treemap .tile{color:#fff}
+#treemap .tile-logo-stage{display:none!important}
+@media(max-width:650px){
+ .map-wrap{height:520px;min-height:520px;padding:5px}
+ #treemap .tile{border-width:1.5px;padding:1px;gap:2px}
+ #treemap .tile-content{gap:2px;padding:1px}
+ #treemap .lg{max-width:78%;max-height:32%}
+ #treemap .lb{font-size:9px!important}
+ #treemap .tk{font-size:8px!important}
+}
+
+
+#treemap .lg svg{display:block;width:100%;height:100%;overflow:visible}
+
+
+/* v2.0 polish: app-colour separators, adaptive charts, modern company detail panel. */
+body{background:var(--bg)!important}
+.map-wrap{height:clamp(430px,68vh,760px)!important;min-height:430px!important;padding:0!important;background:var(--bg)!important}
+#treemap{background:var(--bg)!important;border:0!important;border-radius:0!important;outline:0!important}
+#treemap .tile{border:3px solid var(--bg)!important;border-radius:1px!important;box-shadow:none!important;transition:filter .17s ease,transform .17s cubic-bezier(.2,.75,.25,1),opacity .17s ease!important;will-change:auto}
+#treemap .tile:hover{filter:brightness(1.09) saturate(1.07)!important;transform:scale(.993)!important;z-index:12!important}
+#treemap .tile:active{transform:scale(.975)!important;filter:brightness(1.14) saturate(1.1)!important}
+html[data-theme="dark"] #treemap .tile,html[data-theme="light"] #treemap .tile{border-color:var(--bg)!important}
+html[data-theme="light"] #treemap .tile{border-color:#f1f4f8!important}
+html[data-theme="dark"] #treemap .tile{border-color:#0b1118!important}
+.chart-wrap{height:clamp(220px,32vh,330px)!important;min-height:220px}
+.chart{display:block;width:100%;height:100%;overflow:hidden}
+.overlay{backdrop-filter:blur(3px)!important;animation:overlayIn .16s ease both}
+.modal{width:min(760px,100%)!important;max-height:min(92vh,900px);overflow:auto;background:var(--panel)!important;border-color:var(--line)!important;animation:modalPop .22s cubic-bezier(.2,.8,.25,1) both;transform-origin:center}
+.modal-head{background:var(--panel2);border-color:var(--line)!important;align-items:center}
+.modal-logo{width:86px!important;height:86px!important;flex:0 0 86px;object-fit:contain!important;object-position:center;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;opacity:1;transition:opacity .12s ease}
+.modal-heading{min-width:0;flex:1}
+.modal-head h3{color:var(--text)!important;font-size:19px!important}
+.modal-head p{color:var(--muted)!important}
+.modal-desc{color:var(--muted)!important}
+.fact{background:var(--panel2)!important;border-color:var(--line)!important}
+.fact span{color:var(--muted)!important}.fact strong{color:var(--text)!important}
+.close{background:var(--bg)!important;color:var(--text)!important;border:1px solid var(--line)!important}
+.modal-actions{padding-top:10px!important}
+.modal-actions a{transition:transform .15s ease,filter .15s ease}
+.modal-actions a:hover{filter:brightness(1.08);transform:translateY(-1px)}
+html[data-theme="dark"] .modal-head{background:#17232f}
+html[data-theme="dark"] .range{background:#182431;border-color:#344657;color:#b9c8d5}
+html[data-theme="dark"] .range.active{background:#25445d;color:#eaf4fb;border-color:#527c9b}
+@keyframes overlayIn{from{opacity:0}to{opacity:1}}
+@keyframes modalPop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:650px){
+ .map-wrap{height:clamp(360px,62vh,540px)!important;min-height:360px!important}
+ .chart-wrap{height:225px!important;min-height:210px}
+ .modal{width:100%!important;max-height:94vh;border-radius:15px!important}
+ .modal-head{padding:13px}.modal-logo{width:68px!important;height:68px!important;flex-basis:68px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* v2.0.1 — preserve source logo colours; separators always use the active app background. */
+#treemap{background:var(--bg)!important;border:0!important;border-radius:0!important;outline:0!important}
+#treemap .tile{border:3px solid var(--bg)!important;border-radius:1px!important;box-shadow:none!important;will-change:auto;transition:filter .18s ease,transform .18s cubic-bezier(.2,.75,.25,1),opacity .18s ease!important;transform-origin:center}
+#treemap .tile:hover{filter:brightness(1.12) saturate(1.1)!important;transform:scale(.988)!important;z-index:14!important}
+#treemap .tile:active{filter:brightness(1.16) saturate(1.12)!important;transform:scale(.965)!important}
+#treemap .lg{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important}
+#treemap .tile-logo{filter:none!important;object-fit:contain!important;object-position:center!important;max-width:100%;max-height:100%}
+/* Original logo colours are kept unless a monochrome mark blends into its tile. */
+#treemap .lg svg{display:block;width:100%;height:100%;overflow:visible}
+#treemap .tile.is-opening{animation:tileSelect .30s cubic-bezier(.2,.8,.25,1) both;z-index:15!important}
+@keyframes tileSelect{0%{transform:scale(1)}42%{transform:scale(.955)}100%{transform:scale(1)}}
+/* The chart SVG gets a viewBox matching its measured CSS box: no stretch or skew on resize. */
+.chart{display:block;width:100%;height:100%;max-width:100%;}
+#history-warning{background:var(--panel2)!important;border:1px solid var(--line)!important;color:var(--muted)!important}
+html[data-theme="dark"] #treemap .tile{border-color:var(--bg)!important}
+html[data-theme="light"] #treemap .tile{border-color:var(--bg)!important}
+@media(max-width:650px){#treemap .tile{border-width:2px!important}}
+@media(prefers-reduced-motion:reduce){#treemap .tile.is-opening{animation:none!important}#treemap .tile:hover,#treemap .tile:active{transform:none!important}}
+
+
+/* v2.0.4 — Alphabet G contrast: dark neutral tiles, original multi-colour SVG, slightly larger mark. */
+#treemap .lg[data-ticker="GOOGL"],#treemap .lg[data-ticker="GOOG"]{max-width:82%!important;max-height:42%!important;}
+#treemap .lg[data-ticker="GOOGL"] img,#treemap .lg[data-ticker="GOOG"] img{filter:none!important;object-fit:contain!important;}
+
+/* v2.0.3 — adaptive logo contrast; absolutely no white outline/stroke/filter. */
+#treemap .lg img.tile-logo,#treemap .lg svg,.modal-logo,.mini-logo{filter:none!important;}
+#treemap .lg{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;}
+#treemap .tile-logo{object-fit:contain!important;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="fund-mark">USG</div><div class="title"><h1>USGRWTH — خريطة مكونات الصندوق</h1><p>Lunate S&amp;P US Shariah Growth ETF · USD display · ADX trading in AED</p></div></div>
+    <div class="top-actions"><span class="pill" id="update-pill">بيانات موثقة</span><span class="pill" id="verify-pill">آخر تحقق من المصادر: —</span><span class="pill">ISIN · AEC01080C228</span><button class="btn theme-btn" id="theme-toggle" type="button" aria-label="تبديل الوضع">☾ الوضع الداكن</button><button class="btn" id="refresh-btn">تحديث البيانات الآن</button></div>
+  </header>
+  <section class="stats">
+    <div class="stat"><div class="label">آخر سعر تداول مسجل · USD</div><div class="value" id="last-price">—</div><div class="sub" id="last-price-date">—</div></div>
+    <div class="stat"><div class="label">عدد الشركات</div><div class="value" id="holdings-count">30</div><div class="sub">بالإضافة إلى النقد إن وُجد</div></div>
+    <div class="stat"><div class="label">مجموع الأوزان المنشورة</div><div class="value" id="weights-sum">—</div><div class="sub">قد لا يساوي 100% تماماً بسبب التقريب</div></div>
+    <div class="stat"><div class="label">أكبر مكوّن</div><div class="value" id="largest-holding">—</div><div class="sub" id="largest-weight">—</div></div>
+  </section>
+  <main class="layout">
+    <section class="panel">
+      <div class="panel-head"><div><h2>Treemap — أوزان المكونات</h2><p id="holdings-asof">حجم كل مربع يتناسب مع وزن الشركة في الصندوق</p></div><div class="treemap-tools"><input class="search" id="search" type="search" placeholder="ابحث عن شركة أو رمز..."></div></div>
+      <div class="map-wrap"><div class="treemap" id="treemap" aria-label="خريطة أوزان صندوق USGRWTH"></div></div>
+      <div class="legend"><span>اضغط على أي مربع لفتح بطاقة الشركة وروابطها.</span><span id="map-total">—</span></div>
+    </section>
+    <section class="panel history-panel">
+      <div class="panel-head"><div><h2>الأداء التاريخي للصندوق · TradingView</h2><p id="fund-chart-asof">سعر USGRWTH كما يعرضه TradingView · AED</p></div><div class="chart-controls" id="ranges"><button class="range" data-range="1m">شهر</button><button class="range" data-range="3m">3 أشهر</button><button class="range" data-range="6m">6 أشهر</button><button class="range" data-range="1y">سنة</button><button class="range active" data-range="all">الكل</button></div></div>
+      <div class="chart-wrap"><svg class="chart" id="history-chart" viewBox="0 0 760 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label="الرسم البياني التاريخي لسعر الصندوق بالدولار الأمريكي"></svg></div>
+      <div class="chart-summary"><span id="history-count">لا توجد نقاط تاريخية بعد.</span><strong id="history-return">—</strong></div>
+      <div class="update-msg" id="history-source-msg">مصدر التاريخ سيظهر هنا بعد التحديث.</div>
+      <div id="history-warning" style="margin:0 16px 16px;padding:12px;border-radius:10px;font-size:10px;line-height:1.8">تنبيه: الرسم يعرض أسعار TradingView لرمز ADX:USGRWTH كما هي بعملة AED. لا تُنشأ أسعار مفقودة بالتقدير، ولا يُستعان بمصدر آخر لاستكمال السلسلة.</div>
+    </section>
+  </main>
+  <section class="lower">
+    <section class="panel"><div class="panel-head"><div><h2>تفاصيل جميع المكونات</h2><p>ترتيب تنازلي حسب وزن المحفظة</p></div><span class="small-note" id="table-stamp">—</span></div><div class="holdings-table-wrap"><table class="holdings-table"><thead><tr><th>الشركة</th><th>الرمز</th><th>القطاع</th><th class="num">الوزن</th></tr></thead><tbody id="holdings-table"></tbody></table></div></section>
+    <section class="panel"><div class="panel-head"><div><h2>مصادر البيانات وحالة التحديث</h2><p>المصادر الوحيدة المعتمدة وتواريخ بياناتها</p></div></div><div class="source-list">
+      <div class="source-item"><div>أوزان الصندوق <span id="source-holdings">Lunate الرسمي</span></div><a href="https://etfs.lunate.com/en/etf-detail/USGRWTH?section=holdings" target="_blank" rel="noopener">فتح المصدر</a></div>
+      
+      <div class="source-item"><div>تاريخ آخر إغلاق <span id="source-quote">TradingView · تاريخ الجلسة مسجل بصورة مستقلة</span></div><a href="https://www.tradingview.com/symbols/ADX-USGRWTH/?timeframe=ALL" target="_blank" rel="noopener">فتح الرسم التاريخي</a></div>
+      
+      <div class="source-item"><div>شعارات الشركات <span>TradingView components</span></div><a href="https://www.tradingview.com/symbols/SPX/components/" target="_blank" rel="noopener">فتح المصدر</a></div>
+      
+      <div class="source-item"><div>سجل الأسعار التاريخي <span id="source-history">بانتظار التحديث</span></div><a href="https://www.tradingview.com/symbols/ADX-USGRWTH/?timeframe=ALL" target="_blank" rel="noopener">فتح الرسم التاريخي</a></div>
+    </div><div class="update-msg" id="update-message">يجري تحديث واحد عند فتح البرنامج. بعد اكتماله يتوقف التحديث التلقائي تماماً؛ أي تحديث لاحق لا يحدث إلا بأمرك من زر «تحديث البيانات الآن» أو run_update.bat.</div></section>
+  </section>
+  <footer class="footer">USGRWTH · Treemap &amp; Historical Monitor · Lunate + TradingView only<br>أداة متابعة وعرض بيانات وليست توصية استثمارية. تحقق من نشرة الصندوق ومصدر البيانات قبل اتخاذ قرار استثماري.</footer>
+</div>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-name"><div class="modal"><div class="modal-head"><img class="modal-logo" id="modal-logo" alt=""><div class="modal-heading"><h3 id="modal-name"></h3><p id="modal-subtitle"></p></div><button class="close" id="modal-close">إغلاق</button></div><div class="modal-body"><p class="modal-desc" id="modal-desc"></p><div class="facts"><div class="fact"><span>وزن الصندوق</span><strong id="modal-weight"></strong></div><div class="fact"><span>القطاع</span><strong id="modal-sector"></strong></div><div class="fact"><span>رمز التداول</span><strong id="modal-ticker"></strong></div><div class="fact"><span>تاريخ الأوزان الرسمي</span><strong id="modal-date"></strong></div></div><p class="modal-desc" style="margin-top:16px">مصدر الرسم البياني المعتمد في هذا البرنامج هو سعر الصندوق نفسه من TradingView للرمز ADX:USGRWTH. لا تُعرض هنا رسوم تاريخية لأسهم منفردة من Yahoo أو Stooq أو أي مزوّد آخر.</p></div><div class="modal-actions"><a id="modal-tv" target="_blank" rel="noopener">فتح رمز الشركة على TradingView</a></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const fmtPct = n => Number(n||0).toFixed(2)+'%';
+// USGRWTH's ADX share class trades in AED, while the fund base currency is USD.
+// Display conversion only: the original AED source prices remain unchanged in data.json.
+const DEFAULT_AED_PER_USD = 3.6725;
+function aedPerUsd(){
+ const n=Number(DATA.meta?.aed_per_usd||DEFAULT_AED_PER_USD);
+ return Number.isFinite(n)&&n>3.5&&n<3.9?n:DEFAULT_AED_PER_USD;
+}
+function toUsd(value, fromCurrency='AED'){
+ const n=Number(value);if(!Number.isFinite(n))return NaN;
+ const c=String(fromCurrency||'AED').toUpperCase();
+ if(c==='USD')return n;
+ if(c==='AED')return n/aedPerUsd();
+ return NaN;
+}
+function usdText(value, digits=3){
+ const n=Number(value);return Number.isFinite(n)?`$${n.toFixed(digits)} USD`:'—';
+}
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function sectorAr(s){const m={'Technology':'التكنولوجيا','Semiconductors':'أشباه الموصلات','Consumer Discretionary':'السلع الاستهلاكية الكمالية','Communication Services':'خدمات الاتصالات','Health Care':'الرعاية الصحية','Financials':'الخدمات المالية','Energy':'الطاقة','Consumer Staples':'السلع الاستهلاكية الأساسية','Industrials':'الصناعات','Cash':'النقد'};return m[s]||s||'غير محدد';}
+let DATA={meta:{},holdings:[],history:[]},activeRange='all';
+const $=id=>document.getElementById(id);
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3400)}
+function squarify(items,x,y,w,h){
+ const total=items.reduce((a,i)=>a+Math.max(0,Number(i.weight)||0),0);
+ if(!total||w<=0||h<=0)return [];
+ const k=w*h/total,out=[];let row=[];
+ items.forEach(i=>i.area=Math.max(0,Number(i.weight)||0)*k);
+ const sum=r=>r.reduce((a,i)=>a+i.area,0);
+ const worst=(r,side)=>{
+  const t=sum(r);if(!t||!side)return Infinity;
+  const mx=Math.max(...r.map(i=>i.area)),mn=Math.min(...r.map(i=>i.area));
+  if(!mn)return Infinity;
+  return Math.max(side*side*mx/(t*t),t*t/(side*side*mn));
+ };
+ const place=r=>{
+  const area=sum(r);if(!area)return;
+  if(w>=h){
+   const rowW=Math.min(w,area/h);let yy=y;
+   r.forEach(i=>{const hh=i.area/rowW;out.push({item:i.item,x,y:yy,w:rowW,h:hh});yy+=hh;});
+   x+=rowW;w=Math.max(0,w-rowW);
+  }else{
+   const rowH=Math.min(h,area/w);let xx=x;
+   r.forEach(i=>{const ww=i.area/rowH;out.push({item:i.item,x:xx,y,w:ww,h:rowH});xx+=ww;});
+   y+=rowH;h=Math.max(0,h-rowH);
+  }
+ };
+ const entries=items.filter(i=>Number(i.weight)>0).map(i=>({item:i,area:Number(i.weight)*k}));
+ for(const entry of entries){
+  const side=Math.min(w,h);
+  if(row.length&&worst([...row,entry],side)>worst(row,side)){place(row);row=[];}
+  row.push(entry);
+ }
+ if(row.length)place(row);
+ return out;
+}
+function complement(hex){
+ const raw=String(hex||'#526477').replace('#','');
+ if(!/^[0-9a-fA-F]{6}$/.test(raw))return '#35485d';
+ const r=parseInt(raw.slice(0,2),16)/255;
+ const g=parseInt(raw.slice(2,4),16)/255;
+ const b=parseInt(raw.slice(4,6),16)/255;
+ const max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min;
+ let hue=0,saturation=0,lightness=(max+min)/2;
+ if(delta){
+  saturation=delta/(1-Math.abs(2*lightness-1));
+  if(max===r)hue=((g-b)/delta)%6;
+  else if(max===g)hue=(b-r)/delta+2;
+  else hue=(r-g)/delta+4;
+  hue/=6;
+ }
+ hue=(hue+0.5)%1;
+ saturation=Math.min(0.5,Math.max(0.22,saturation*0.62));
+ lightness=0.22;
+ const channel=n=>{
+  const k=(n+hue*12)%12;
+  const a=saturation*Math.min(lightness,1-lightness);
+  return lightness-a*Math.max(-1,Math.min(Math.min(k-3,9-k),1));
+ };
+ const toHex=v=>Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,'0');
+ return '#'+toHex(channel(0))+toHex(channel(8))+toHex(channel(4));
+}
+function filteredHoldings(){const q=$('search').value.trim().toLowerCase();return (DATA.holdings||[]).filter(h=>!q||`${h.name} ${h.short_name} ${h.ticker}`.toLowerCase().includes(q)).sort((a,b)=>b.weight-a.weight);}
+const BRAND_ACCENTS={
+ AAPL:'#25282B',NVDA:'#76B900',MSFT:'#1CA7ED',AMZN:'#F28C28',AVGO:'#CC092F',GOOGL:'#25364B',META:'#0866FF',GOOG:'#2B3D52',TSLA:'#E82127',LLY:'#C8102E',MU:'#104076',AMD:'#ED1C24',V:'#1A1F71',XOM:'#ED1B2D',JNJ:'#C8102E',MA:'#EB001B',CSCO:'#1BA0D7',ABBV:'#263B80',PLTR:'#1A1E21',PG:'#003CAE',CVX:'#0066B1',KO:'#E61D2B',MRK:'#00857C',HD:'#F6821F',UNH:'#1A4687',INTC:'#0071C5',RTX:'#345477',AMAT:'#1D8DC5',LRCX:'#005388',ORCL:'#F80000',CASH:'#64748B'
+};
+const LOGO_RATIOS={"TSLA":1.003,"MSFT":1.0,"LLY":1.2141,"KO":0.3782,"AMAT":1.0,"AMZN":2.6438,"HD":1.0,"GOOGL":1.003,"PLTR":0.7618,"META":1.4082,"AMD":1.0,"NVDA":1.4082,"GOOG":1.003,"PG":1.7614,"MA":1.5311,"V":2.5004,"AVGO":1.0,"UNH":0.5653,"AAPL":0.9019,"RTX":1.0,"MU":1.084,"XOM":1.5977,"JNJ":1.8742,"MRK":1.0,"LRCX":1.2096,"INTC":1.4082,"ORCL":1.4082,"ABBV":3.2026,"CSCO":2.1961,"CVX":1.0894};
+function mixHex(a,b,amount){
+ const aa=String(a||'#526477').replace('#',''),bb=String(b||'#ffffff').replace('#','');
+ if(!/^[0-9a-fA-F]{6}$/.test(aa)||!/^[0-9a-fA-F]{6}$/.test(bb))return '#526477';
+ const n=x=>parseInt(x,16);return '#'+[0,2,4].map(i=>Math.round(n(aa.slice(i,i+2))*(1-amount)+n(bb.slice(i,i+2))*amount).toString(16).padStart(2,'0')).join('');
+}
+function luminance(hex){const s=String(hex).replace('#','');if(!/^[0-9a-fA-F]{6}$/.test(s))return .4;const c=[0,2,4].map(i=>parseInt(s.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2));return .2126*c[0]+.7152*c[1]+.0722*c[2];}
+function tileAccent(h){return BRAND_ACCENTS[h.ticker]||h.brand_color||'#315A7D';}
+function cleanLogoPath(h){if(!h.logo||!h.ticker)return '';const dir=document.documentElement.getAttribute('data-theme')==='dark'?'logos_modal_dark':'logos_color';return `${dir}/${encodeURIComponent(h.ticker)}.svg`;}
+function miniLogoPath(h){return h.logo&&h.ticker?`logos_color/${encodeURIComponent(h.ticker)}.svg`:'';}
+function tileVars(h){
+ const a=tileAccent(h),light=mixHex(a,'#FFFFFF',.22),dark=mixHex(a,'#0B1118',.42);
+ const lightText=luminance(light)>.42?'#142332':'#FFFFFF';
+ return `--brand:${a};--tile-light:${light};--tile-dark:${dark};--tile-border-light:${mixHex(a,'#FFFFFF',.48)};--tile-border-dark:${mixHex(a,'#FFFFFF',.22)};--tile-text-light:${lightText};--tile-text-dark:#F7FAFC;`;
+}
+function clamp(n,min,max){return Math.max(min,Math.min(max,n));}
+const REFERENCE_TILE_COLORS={
+ AAPL:'#6b7385',MSFT:'#0a6cf0',NVDA:'#6cc22a',AMZN:'#fb8c1a',GOOGL:'#25364B',GOOG:'#2B3D52',
+ AVGO:'#8a2aa8',META:'#1473f0',LLY:'#f0286e',TSLA:'#c0212a',AMD:'#0f8a7a',V:'#0b4fb8',MU:'#0aa0aa',
+ XOM:'#b0182a',JNJ:'#0f2f66',ABBV:'#5b2a8a',MA:'#1566c8',CVX:'#0b5fc4',PG:'#0f6fd8',KO:'#e02a35',
+ CSCO:'#1fa0dc',HD:'#fb6a0a',PLTR:'#0b2a50',MRK:'#0f4f9a',UNH:'#0f3f8f',RTX:'#1c1c1c',
+ INTC:'#0f5fd0',AMAT:'#0a8f9f',LRCX:'#5b2a9a',ORCL:'#d4202e',CASH:'#6b7385'
+};
+const REFERENCE_LOGO_RATIOS=LOGO_RATIOS;
+function refColor(h){return REFERENCE_TILE_COLORS[h.ticker]||h.brand_color||'#40556b';}
+function refLogoPath(h){return h.logo&&h.ticker?`logos_adaptive/${encodeURIComponent(h.ticker)}.svg`:'';}
+function clampRef(v,a,b){return Math.max(a,Math.min(b,v));}
+
+function renderTreemap(){
+ const root=$('treemap');if(!root)return;root.innerHTML='';
+ const items=filteredHoldings();
+ if(!items.length){root.innerHTML='<div style="padding:25px;color:var(--muted)">لا توجد شركة تطابق البحث.</div>';return;}
+ const W=root.clientWidth,H=root.clientHeight;if(W<10||H<10)return;
+ const ordered=[...items].sort((a,b)=>Number(b.weight)-Number(a.weight));
+ const rects=squarify(ordered,0,0,W,H);
+ rects.forEach(({item:h,x,y,w, h:hh})=>{
+  const minSide=Math.min(w,hh),ticker=String(h.ticker||''),isCash=ticker==='CASH';
+  const tile=document.createElement('button');tile.type='button';tile.className='tile';
+  tile.style.cssText=`left:${x.toFixed(2)}px;top:${y.toFixed(2)}px;width:${w.toFixed(2)}px;height:${hh.toFixed(2)}px;background-color:${refColor(h)}`;
+  tile.title=`${h.name} · ${ticker} · ${fmtPct(h.weight)}`;
+  tile.setAttribute('aria-label',`${h.name} ${ticker} ${fmtPct(h.weight)}`);
+
+  let logoHtml='';
+  const logoPath=refLogoPath(h);
+  const showLogo=!isCash&&!!logoPath&&minSide>=48&&w>=56&&hh>=50;
+  if(showLogo){
+   const ratio=REFERENCE_LOGO_RATIOS[ticker]||1.4;
+   const isAlphabetLogo=(ticker==='GOOGL'||ticker==='GOOG');
+   const logoH=Math.max(15,Math.min(minSide*(isAlphabetLogo ? 0.42 : 0.34),isAlphabetLogo?98:86));
+   const logoW=Math.min(w*(isAlphabetLogo ? 0.82 : 0.74),logoH*ratio);
+   // The reference page uses a few brand-specific SVG marks; all are drawn directly on the tile.
+   const special={
+    MSFT:'<svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="10" height="10" fill="#F25022"/><rect x="12" y="1" width="10" height="10" fill="#7FBA00"/><rect x="1" y="12" width="10" height="10" fill="#00A4EF"/><rect x="12" y="12" width="10" height="10" fill="#FFB900"/></svg>',
+    MA:'<svg viewBox="0 0 48 30" aria-hidden="true"><circle cx="17" cy="15" r="14" fill="#EB001B"/><circle cx="31" cy="15" r="14" fill="#F79E1B"/><path d="M24 4.2a14 14 0 0 1 0 21.6a14 14 0 0 1 0-21.6z" fill="#FF5F00"/></svg>',
+    CVX:'<svg viewBox="0 0 40 46" aria-hidden="true"><polygon points="3,4 37,4 37,16 20,26 3,16" fill="#1D7FE0"/><polygon points="3,22 20,32 37,22 37,33 20,43 3,33" fill="#D0222D"/></svg>',
+   };
+   const specialSvg=special[ticker];
+   // Plain transparent logo directly on the tile. No white badge, no border, no logo card.
+   logoHtml=specialSvg
+    ? `<div class="lg" data-ticker="${ticker}" style="width:${logoW.toFixed(1)}px;height:${logoH.toFixed(1)}px">${specialSvg}</div>`
+    : `<div class="lg" data-ticker="${ticker}" style="width:${logoW.toFixed(1)}px;height:${logoH.toFixed(1)}px"><img class="tile-logo" src="${esc(logoPath)}" alt="شعار ${esc(h.short_name||h.name)}" loading="lazy" onerror="this.parentElement.style.display='none'"></div>`;
+  }
+  const short=String(h.short_name||h.name||ticker);
+  const showCompany=!isCash&&minSide>=78&&w>=88&&hh>=88;
+  const showTicker=minSide>=118&&w>=90;
+  const showWeight=minSide>=34&&w>=44;
+  const weightSize=clampRef(Math.min(minSide*.20,w/5.2),10,46);
+  const companySize=clampRef(Math.min(minSide*.105,w/(Math.max(5,short.length)*.57)),9,22);
+  const tickerSize=clampRef(Math.min(minSide*.075,w/(Math.max(3,ticker.length)*.58)),9,16);
+  const cashTitle=isCash?'<div class="wm cash">CASH</div>':'';
+  const companyHtml=showCompany?`<div class="lb company" style="font-size:${companySize.toFixed(1)}px">${esc(short)}</div>`:'';
+  const weightHtml=showWeight?`<div class="pc" style="font-size:${weightSize.toFixed(1)}px">${fmtPct(h.weight)}</div>`:'';
+  const tickerHtml=showTicker?`<div class="tk" style="font-size:${tickerSize.toFixed(1)}px">${esc(ticker)}</div>`:'';
+  if(isCash){
+   const fs=clampRef(minSide*.22,12,32);
+   tile.innerHTML=`<div class="tile-content"><div class="wm cash" style="font-size:${fs}px">CASH</div>${weightHtml}</div>`;
+  }else if(minSide>40){
+   tile.innerHTML=`<div class="tile-content">${logoHtml}${companyHtml}${weightHtml}${tickerHtml}</div>`;
+  }else{
+   tile.innerHTML=`<div class="tile-content compact"><div class="wm">${esc(ticker)}</div>${showWeight?weightHtml:''}</div>`;
+  }
+  tile.addEventListener('click',()=>{tile.classList.remove('is-opening');void tile.offsetWidth;tile.classList.add('is-opening');openCompany(h,tile);setTimeout(()=>tile.classList.remove('is-opening'),340);});root.appendChild(tile);
+ });
+ $('map-total').textContent=`${items.length} مكوّناً · مساحة كل مربع تتناسب مع الوزن المنشور`;
+}
+function openCompany(h,sourceTile=null){
+ const logo=$('modal-logo');logo.src=cleanLogoPath(h);logo.style.display=h.logo?'block':'none';logo.style.opacity='1';
+ $('modal-name').textContent=h.name;$('modal-subtitle').textContent=`${h.ticker} · ${sectorAr(h.sector)}`;
+ $('modal-desc').textContent=h.description||'مكوّن ضمن المحفظة الاستثمارية للصندوق.';$('modal-weight').textContent=fmtPct(h.weight);$('modal-sector').textContent=sectorAr(h.sector);$('modal-ticker').textContent=h.ticker;$('modal-date').textContent=formatDate(DATA.meta.holdings_as_of)||'غير متاح';
+ const tv=$('modal-tv');if(h.tradingview){tv.href=h.tradingview;tv.style.display='inline-flex';}else{tv.style.display='none';}
+ $('overlay').classList.add('open');
+ animateLogoFlight(sourceTile,logo);
+}
+function animateLogoFlight(tile,target){
+ if(!tile||!target||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const source=tile.querySelector('.lg');if(!source)return;
+ const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();if(a.width<4||a.height<4||b.width<4||b.height<4)return;
+ let clone;
+ try{clone=source.cloneNode(true);clone.style.cssText=`position:fixed!important;left:${a.left}px!important;top:${a.top}px!important;width:${a.width}px!important;height:${a.height}px!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;z-index:10000!important;pointer-events:none!important;transform-origin:top left!important;`;document.body.appendChild(clone);target.style.opacity='0';}
+ catch(e){return;}
+ const dx=b.left-a.left,dy=b.top-a.top,sx=b.width/a.width,sy=b.height/a.height;
+ const anim=clone.animate([{transform:'translate(0px,0px) scale(1,1)',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`,opacity:.96}],{duration:390,easing:'cubic-bezier(.2,.8,.25,1)',fill:'forwards'});
+ anim.onfinish=()=>{clone.remove();target.style.opacity='1'};anim.oncancel=()=>{clone.remove();target.style.opacity='1'};
+}
+function formatDate(value){if(!value)return '—';const m=String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}-${m[2]}-${m[1]}`:String(value).slice(0,10);}
+function dateShort(value){if(!value)return '—';const m=String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:String(value).slice(0,10);}
+function drawPerformanceChart(svg,points,{key,color='#4b9bd1',height=260,normalize=false,valuePrefix='',valueSuffix='',valueDecimals=2}={}){
+ const box=svg.getBoundingClientRect(),W=Math.max(220,Math.round(box.width||760)),H=Math.max(170,Math.round(box.height||height));
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+ const values=points.map(p=>key(p)).filter(v=>Number.isFinite(v)&&v>0);if(values.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--muted)" font-size="12">بيانات غير كافية للرسم</text>`;return;}
+ const base=values[0],norm=points.map(p=>normalize?key(p)/base*100:key(p)),min=Math.min(...norm),max=Math.max(...norm),pad=(max-min)*.13||(normalize?1:.05),lo=min-pad,hi=max+pad;
+ const L=Math.max(44,W*.07),R=12,T=15,B=28,plotW=W-L-R,plotH=H-T-B;
+ const X=i=>L+(points.length===1?plotW/2:i*plotW/(points.length-1)),Y=v=>T+(hi-v)*plotH/(hi-lo);
+ let grid='';for(let i=0;i<4;i++){const v=lo+(hi-lo)*i/3,yy=Y(v);grid+=`<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${L-7}" y="${yy+3}" text-anchor="end" font-size="9" fill="var(--muted)">${normalize?v.toFixed(0):`${valuePrefix}${v.toFixed(valueDecimals)}${valueSuffix}`}</text>`;}
+ const path=norm.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(2)},${Y(v).toFixed(2)}`).join(' '),area=path+` L${X(points.length-1)},${H-B} L${X(0)},${H-B} Z`;
+ const mid=Math.floor((points.length-1)/2),labels=[0,mid,points.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>`<text x="${X(i)}" y="${H-7}" text-anchor="middle" font-size="9" fill="var(--muted)">${dateShort(points[i].date)}</text>`).join('');
+ const dots=points.length<100?points.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(norm[i])}" r="2" fill="${color}"/>`).join(''):'';
+ svg.innerHTML=`${grid}<path d="${area}" fill="${color}" opacity=".12"/><path d="${path}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>${dots}${labels}`;
+}
+
+function renderStats(){const m=DATA.meta||{},hs=DATA.holdings||[];const top=hs.filter(x=>x.ticker!=='CASH').sort((a,b)=>b.weight-a.weight)[0];
+ const quoteCurrency='AED';$('last-price').textContent=m.last_price?`${Number(m.last_price).toFixed(3)} AED`:'—';$('last-price-date').textContent=m.last_price_date?`TradingView · ${formatDate(m.last_price_date)}${m.last_price_change_pct!=null?` · ${m.last_price_change_pct>=0?'+':''}${Number(m.last_price_change_pct).toFixed(2)}%`:''}`:'بانتظار أول تحديث من TradingView';
+ $('holdings-count').textContent=String(m.holdings_count||hs.filter(x=>x.ticker!=='CASH').length);$('weights-sum').textContent=fmtPct(hs.reduce((a,b)=>a+Number(b.weight||0),0));$('largest-holding').textContent=top?(top.short_name||top.ticker):'—';$('largest-weight').textContent=top?fmtPct(top.weight):'—';
+ $('holdings-asof').textContent=`آخر تاريخ منشور للأوزان من Lunate: ${formatDate(m.holdings_as_of)} · آخر محاولة تحديث: ${dateShort(m.last_attempt_at||m.last_checked_at)}`;
+ $('table-stamp').textContent=`أوزان بتاريخ ${formatDate(m.holdings_as_of)}`;
+ $('verify-pill').textContent=`آخر تحقق ناجح: ${dateShort(m.last_verified_at||m.holdings_verified_at)}`;
+ const pill=$('update-pill');const map={ 'live-success':'تحديث حي ناجح','live-partial':'تحديث جزئي — تحقق من التواريخ','seed-cache':'بيانات محفوظة','web-verified-cache':'البيانات المتاحة متحققة من المصادر','awaiting-source-refresh':'بانتظار تحديث المصدرين'};pill.textContent=map[m.update_status]||'بيانات محفوظة';pill.className='pill '+(m.update_status==='live-success'||m.update_status==='web-verified-cache'?'good':'');
+ const ghPages=location.hostname.endsWith('github.io');$('update-message').textContent=ghPages?'يُحدّث GitHub Actions البيانات من Lunate وTradingView فقط وفق الجدول: 08:00 و13:00 بتوقيت بغداد. يظهر تاريخ النشر الفعلي لكل مصدر أعلاه؛ تاريخ آخر محاولة لا يعني أن الأوزان تغيّرت. '+(m.update_message||''):'يُجرى تحديث واحد عند تشغيل البرنامج محلياً، ويمكن طلب تحديث إضافي من الزر. '+(m.update_message||'');$('source-holdings').textContent=`Lunate · ${formatDate(m.holdings_as_of)}`;$('source-history').textContent=`بيانات TradingView حتى ${formatDate(m.history_end_date||m.last_price_date)} · ${m.history_source||'TradingView'}`;$('source-quote').textContent=`TradingView · آخر نقطة ${formatDate(m.last_price_date)} · تحقق ${formatDate((m.last_price_verified_at||'').slice(0,10))}`;
+ $('fund-chart-asof').textContent=`سعر TradingView كما هو · AED · آخر جلسة ${formatDate(m.last_price_date)}`;
+ const hist=DATA.history||[];const first=hist.length?hist.map(x=>x.date).sort()[0]:'—';const last=hist.length?hist.map(x=>x.date).sort().slice(-1)[0]:'—';const inc=m.inception_date||'2022-06-30';const coverage=first==='—'?'بانتظار أول استيراد موثق':(first>inc?`السجل يبدأ ${formatDate(first)} ولا يغطي الإدراج ${formatDate(inc)}`:`نطاق السجل ${formatDate(first)} → ${formatDate(last)}`);
+ $('history-source-msg').textContent=`المصدر الوحيد: TradingView ADX:USGRWTH · ALL · ${hist.length} نقطة · ${coverage}. الأسعار معروضة بعملة المصدر AED دون تحويل أو دمج بيانات من مزود آخر. آخر جلسة: ${formatDate(m.last_price_date)||'بانتظار أول تحديث'}.`;
+}
+
+function renderTable(){const rows=[...(DATA.holdings||[])].sort((a,b)=>b.weight-a.weight);$('holdings-table').innerHTML=rows.map(h=>`<tr data-ticker="${esc(h.ticker)}"><td><div class="name-cell">${h.logo?`<img class="mini-logo" src="${esc(miniLogoPath(h))}" alt="" onerror="this.style.display='none'">`:''}<span>${esc(h.short_name||h.name)}</span></div></td><td><span class="ticker-chip">${esc(h.ticker)}</span></td><td>${esc(sectorAr(h.sector))}</td><td class="num">${fmtPct(h.weight)}</td></tr>`).join('');
+ $('holdings-table').querySelectorAll('tr').forEach(tr=>tr.addEventListener('click',()=>{const h=rows.find(z=>z.ticker===tr.dataset.ticker);if(h)openCompany(h);}));}
+function renderChart(){
+ const svg=$('history-chart'),all=[...(DATA.history||[])].filter(x=>Number(x.close)>0).sort((a,b)=>a.date.localeCompare(b.date));let pts=all;
+ if(activeRange!=='all'&&all.length){const days={'1m':31,'3m':92,'6m':183,'1y':366}[activeRange];const cutoff=new Date(all[all.length-1].date+'T00:00:00Z');cutoff.setUTCDate(cutoff.getUTCDate()-days);pts=all.filter(p=>new Date(p.date+'T00:00:00Z')>=cutoff);}
+ document.querySelectorAll('.range').forEach(b=>b.classList.toggle('active',b.dataset.range===activeRange));
+ if(!pts.length){svg.innerHTML='<text x="50%" y="50%" text-anchor="middle" fill="var(--muted)" font-size="14">لا توجد بيانات تاريخية متاحة</text>';$('history-count').textContent='لا توجد نقاط تاريخية';$('history-return').textContent='—';return;}
+ drawPerformanceChart(svg,pts,{key:p=>Number(p.close),color:'#4b9bd1',height:260,normalize:false,valuePrefix:'AED ',valueDecimals:3});
+ const first=pts[0].close,last=pts[pts.length-1].close,change=(last/first-1)*100;
+ $('history-count').textContent=`${pts.length} جلسة · ${formatDate(pts[0].date)} → ${formatDate(pts[pts.length-1].date)}`;$('history-return').textContent=`${change>=0?'+':''}${change.toFixed(2)}% للفترة المحددة`;$('history-return').style.color=change>=0?'var(--green)':'var(--red)';
+}
+
+function renderAll(){renderStats();renderTreemap();renderTable();renderChart();}
+async function loadData(showToast=false){try{const r=await fetch('/data.json?ts='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();const prior=DATA.meta?.updated_at;if(!Array.isArray(d.holdings)||d.holdings.length<10)throw new Error('بيانات المكونات ناقصة أو غير صالحة');const valid=d.holdings.filter(h=>h&&h.ticker&&Number.isFinite(Number(h.weight))&&Number(h.weight)>0);if(valid.length<10)throw new Error('لم يتم العثور على أوزان صالحة كافية لرسم الخريطة');d.holdings=valid;DATA=d;try{renderAll();}catch(renderError){console.error('Treemap render failed:',renderError);const map=$('treemap');if(map)map.innerHTML='<div style="padding:22px;color:#ffb3a8;line-height:1.8">تعذر رسم خريطة المكونات. تم تحميل البيانات، لكن حدث خطأ في العرض. راجع سجل أخطاء المتصفح.</div>';throw renderError;}if(showToast)toast(DATA.meta?.update_message||'اكتمل تحميل البيانات');return prior!==d.meta?.updated_at;}catch(e){if(showToast)toast('تعذر قراءة البيانات: '+e.message);console.error(e);return false;}}
+function applyTheme(theme){
+ const next=theme==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',next);
+ try{localStorage.setItem('usgrwth-theme',next)}catch(e){}
+ const b=$('theme-toggle');if(b){b.textContent=next==='dark'?'☀ الوضع الفاتح':'☾ الوضع الداكن';b.setAttribute('aria-label',next==='dark'?'التبديل إلى الوضع الفاتح':'التبديل إلى الوضع الداكن');b.title=next==='dark'?'التبديل إلى الوضع الفاتح':'التبديل إلى الوضع الداكن';}
+ const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=next==='dark'?'#0b1118':'#f1f4f8';
+}
+let savedTheme='dark';try{savedTheme=localStorage.getItem('usgrwth-theme')||'dark'}catch(e){}
+applyTheme(savedTheme);
+$('theme-toggle').addEventListener('click',()=>applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark'));
+$('search').addEventListener('input',renderTreemap);
+if(window.ResizeObserver){const mapObserver=new ResizeObserver(()=>renderTreemap());mapObserver.observe($('treemap'));const chartObserver=new ResizeObserver(()=>renderChart());chartObserver.observe($('history-chart'));}else{window.addEventListener('resize',()=>{renderTreemap();renderChart();});}$('ranges').addEventListener('click',e=>{const b=e.target.closest('[data-range]');if(b){activeRange=b.dataset.range;renderChart();}});
+$('modal-close').addEventListener('click',()=>$('overlay').classList.remove('open'));
+$('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))$('overlay').classList.remove('open');});document.addEventListener('keydown',e=>{if(e.key==='Escape')$('overlay').classList.remove('open');});
+let updaterMonitorPromise=null;
+const waitMs=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function monitorUpdater({notify=false}={}){
+ if(updaterMonitorPromise)return updaterMonitorPromise;
+ updaterMonitorPromise=(async()=>{
+  const button=$('refresh-btn');let sawRunning=false;const start=Date.now();
+  try{
+   while(Date.now()-start<500000){
+    const r=await fetch('/api/status?ts='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const status=await r.json();
+    if(status.running){
+     sawRunning=true;button.disabled=true;button.textContent='جارٍ التحديث...';
+     await waitMs(1100);continue;
+    }
+    // The startup updater may finish before the first status request reaches us.
+    if(sawRunning||status.last_start)await loadData(notify&&sawRunning);
+    break;
+   }
+  }catch(e){console.warn('Updater status check:',e);}
+  finally{button.disabled=false;button.textContent='تحديث البيانات الآن';updaterMonitorPromise=null;}
+ })();
+ return updaterMonitorPromise;
+}
+$('refresh-btn').addEventListener('click',async()=>{
+ const b=$('refresh-btn');b.disabled=true;b.textContent='جارٍ طلب التحديث...';
+ try{
+  const r=await fetch('/api/update',{method:'POST'});const j=await r.json();toast(j.message||'تم إرسال طلب التحديث');
+  if(j.started||stateRunningHint(j))await monitorUpdater({notify:true});
+  else{b.disabled=false;b.textContent='تحديث البيانات الآن';}
+ }catch(e){b.disabled=false;b.textContent='تحديث البيانات الآن';toast('تعذر طلب التحديث اليدوي');}
+});
+function stateRunningHint(payload){return /جارٍ بالفعل|قيد التنفيذ/.test(payload.message||'');}
+loadData();
+const IS_GITHUB_PAGES=location.hostname.endsWith('github.io');
+if(IS_GITHUB_PAGES){
+  $('refresh-btn').style.display='none';
+  // A published Pages tab reloads data.json periodically after Actions deploys a new snapshot.
+  setInterval(()=>loadData(false),300000);
+}else{
+  // Local server: watch only during startup or a user-requested refresh.
+  monitorUpdater({notify:false});
+  const APP_CLIENT_ID='c'+Date.now().toString(36)+Math.random().toString(36).slice(2);
+  let appHeartbeatTimer=null;
+  function sendAppHeartbeat(){fetch('/api/client-heartbeat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:APP_CLIENT_ID}),cache:'no-store',keepalive:true}).catch(()=>{});}
+  function startAppPresence(){sendAppHeartbeat();if(appHeartbeatTimer===null)appHeartbeatTimer=setInterval(sendAppHeartbeat,10000);}
+  function endAppPresence(){if(appHeartbeatTimer!==null){clearInterval(appHeartbeatTimer);appHeartbeatTimer=null;}const body=JSON.stringify({id:APP_CLIENT_ID});try{const blob=new Blob([body],{type:'application/json'});if(!navigator.sendBeacon('/api/client-gone',blob))fetch('/api/client-gone',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{});}catch(e){fetch('/api/client-gone',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{});}}
+  window.addEventListener('pageshow',startAppPresence);window.addEventListener('pagehide',endAppPresence);startAppPresence();
+}
+</script>
+</body></html>

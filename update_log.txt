@@ -1,0 +1,8 @@
+{
+  "update_status": "cache-fresh",
+  "skipped": true,
+  "message": "Local cache is fresh (0.29h old); no source downloads needed.",
+  "holdings_count": 31,
+  "history_points": 226,
+  "logos_available_total": 30
+}

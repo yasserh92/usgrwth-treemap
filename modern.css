@@ -1,0 +1,19 @@
+
+/* Modern skin overrides */
+:root{--bg:#0b0f17;--bg2:#111827;--panel:#141b26;--panel2:#1a2332;--line:#233044;--text:#e6edf5;--muted:#8b98a9;--accent:#60a5fa;--green:#34d399;--red:#f87171;--shadow:0 20px 60px rgba(0,0,0,.45)}
+html,body{background:radial-gradient(ellipse at 50% -10%,#1e293b 0,#0b0f17 60%);font-family:'Tajawal','Inter',system-ui,sans-serif}
+body{color:var(--text)}
+.panel,.stat{background:rgba(20,27,38,.72);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.btn{background:linear-gradient(135deg,#3b82f6,#2563eb);border:0;border-radius:10px;box-shadow:0 6px 18px rgba(59,130,246,.3);transition:.2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:var(--panel);border:1px solid var(--line)}
+.tile{border:1px solid rgba(255,255,255,.08);border-radius:10px;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,filter .25s,opacity .4s;opacity:0;transform:scale(.92)}
+.tile.show{opacity:1;transform:scale(1)}
+.tile:hover{transform:scale(.985);box-shadow:0 12px 40px rgba(0,0,0,.5);filter:brightness(1.12)}
+.tile-inner{gap:4px;padding:6px}
+.tile-logo{filter:drop-shadow(0 2px 6px rgba(0,0,0,.3));transition:transform .3s}
+.tile:hover .tile-logo{transform:scale(1.06)}
+.mark,.fund-mark{background:linear-gradient(135deg,#3b82f6,#8b5cf6);box-shadow:0 8px 24px rgba(59,130,246,.35)}
+.modal-card{animation:pop .25s ease;border-radius:20px}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.toast{border-radius:12px;box-shadow:var(--shadow)}

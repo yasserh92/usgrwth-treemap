@@ -1,0 +1,40 @@
+name: Update USGRWTH Data
+
+on:
+  schedule:
+    # 08:00 Baghdad time is 05:00 UTC
+    - cron: '0 5 * * *'
+    # 13:00 Baghdad time is 10:00 UTC
+    - cron: '0 10 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install playwright beautifulsoup4 requests
+          playwright install chromium
+
+      - name: Run Update Script
+        run: python update.py
+
+      - name: Commit and Push
+        run: |
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "actions@github.com"
+          git add data.json update_log.json
+          git commit -m "Auto-update weights: $(date -u)" || echo "No changes to commit"
+          git push
